@@ -1,0 +1,425 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Timer | Smart Study Planner</title>
+    <link rel="icon" href="favicon.ico">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --blue: #1185ff;
+            --blue2: #58c7ff;
+            --muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: #111827;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #f7fbff;
+            border-right: 1px solid #e9effa;
+            padding: 18px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 500;
+            color: #0b63ce;
+            margin-bottom: 20px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 12px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #111;
+            margin-bottom: 8px;
+        }
+
+            .nav a.active {
+                background: var(--blue);
+                color: white;
+            }
+
+        .main {
+            flex: 1;
+            padding: 25px;
+        }
+
+        /* Top Clock */
+        .topbar {
+            margin-bottom: 20px;
+        }
+
+        .clock {
+            font-size: 40px;
+        }
+
+        .dateText {
+            color: var(--muted);
+        }
+
+        /* Focus Section */
+        .focusContainer {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+        }
+
+        /* Ring */
+        .ring {
+            --p: 0;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: conic-gradient(var(--blue2) calc(var(--p)*1turn), #e3efff 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+            .ring::after {
+                content: "";
+                position: absolute;
+                inset: 25px;
+                border-radius: 50%;
+                background: white;
+                z-index: 0;
+            }
+
+        .ringInner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+            .ringInner h3 {
+                margin: 0;
+                font-weight: 400;
+                color: var(--muted);
+            }
+
+        .ringTime {
+            font-size: 48px;
+            font-weight: 600;
+            color: #0b63ce;
+        }
+
+        /* Buttons */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .btnCircle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .playBtn {
+            width: 90px;
+            height: 90px;
+            background: var(--blue);
+            color: white;
+        }
+
+        .smallBtn {
+            background: #e3efff;
+            color: #0b63ce;
+        }
+
+        /* Right text */
+        .rightPanel {
+            max-width: 400px;
+        }
+
+            .rightPanel h2 {
+                font-size: 32px;
+            }
+
+            .rightPanel p {
+                color: var(--muted);
+            }
+
+        /* Settings modal */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+            .overlay.show {
+                display: flex;
+            }
+
+        .settingsCard {
+            width: 800px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .settingsGrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .settingsCard select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .settingsActions {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+            .settingsActions button {
+                padding: 12px 20px;
+                border-radius: 10px;
+                border: none;
+                margin: 8px;
+                cursor: pointer;
+            }
+
+        .saveBtn {
+            background: var(--blue);
+            color: white;
+        }
+
+        .cancelBtn {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">Smart Study</div>
+            <nav class="nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="calendar.html">Calendar</a>
+                <a href="activities.html">Activities</a>
+                <a href="focus.html" class="active">Focus Timer</a>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div class="clock" id="clock">--:--</div>
+                <div class="dateText" id="dateText">Loading...</div>
+            </div>
+
+            <div class="focusContainer">
+                <div>
+                    <div class="ring" id="ring">
+                        <div class="ringInner">
+                            <h3>Focus</h3>
+                            <div class="ringTime" id="focusTime">25:00</div>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button class="btnCircle smallBtn" id="settingsBtn">⚙</button>
+                        <button class="btnCircle playBtn" id="playBtn">▶</button>
+                        <button class="btnCircle smallBtn" id="resetBtn">↻</button>
+                    </div>
+                </div>
+
+                <div class="rightPanel">
+                    <h2>You’ve got this.</h2>
+                    <p>Focused work makes you up to <b>five times</b> more productive.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="overlay" id="overlay">
+        <div class="settingsCard">
+            <h2>Pomodoro Setting</h2>
+
+            <div class="settingsGrid">
+                <div>
+                    <label>Focus Time</label>
+                    <select id="focusMinutes">
+                        <option value="25">25 Minutes</option>
+                        <option value="50">50 Minutes</option>
+                        <option value="60">60 Minutes</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Short Break</label>
+                    <select>
+                        <option>5 Minutes</option>
+                        <option>10 Minutes</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Long Break</label>
+                    <select>
+                        <option>15 Minutes</option>
+                        <option>20 Minutes</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Long Break Interval</label>
+                    <select>
+                        <option>2 intervals</option>
+                        <option>4 intervals</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settingsActions">
+                <button class="saveBtn" id="saveSettings">Save</button>
+                <button class="cancelBtn" id="cancelSettings">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AUTH (same as dashboard)
+        const loggedIn = localStorage.getItem("ssp_loggedIn");
+        const currentUser = localStorage.getItem("ssp_currentUser");
+        if (loggedIn !== "true" || !currentUser) window.location.href = "login.html";
+
+        // Keys (shared minutes key for dashboard)
+        const focusMinutesKey = "ssp_focus_minutes_" + currentUser;
+
+        // CLOCK
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("clock").innerText =
+                String(now.getHours()).padStart(2, "0") + ":" +
+                String(now.getMinutes()).padStart(2, "0");
+
+            document.getElementById("dateText").innerText =
+                now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // TIMER
+        let savedMinutes = Number(localStorage.getItem(focusMinutesKey) || "25");
+        let total = savedMinutes * 60;
+        let left = total;
+        let running = false;
+        let interval;
+
+        const ring = document.getElementById("ring");
+        const timeEl = document.getElementById("focusTime");
+
+        function render() {
+            timeEl.innerText =
+                String(Math.floor(left / 60)).padStart(2, "0") + ":" +
+                String(left % 60).padStart(2, "0");
+
+            ring.style.setProperty("--p", (total - left) / total);
+        }
+
+        function tick() {
+            if (left > 0) { left--; render(); }
+            else stop();
+        }
+
+        function start() {
+            if (running) return;
+            running = true;
+            interval = setInterval(tick, 1000);
+            document.getElementById("playBtn").innerText = "❚❚";
+        }
+
+        function stop() {
+            running = false;
+            clearInterval(interval);
+            document.getElementById("playBtn").innerText = "▶";
+        }
+
+        document.getElementById("playBtn").onclick = () => {
+            if (!running) start(); else stop();
+        };
+
+        document.getElementById("resetBtn").onclick = () => {
+            stop();
+            left = total;
+            render();
+        };
+
+        // SETTINGS
+        const overlay = document.getElementById("overlay");
+        const focusSelect = document.getElementById("focusMinutes");
+
+        // preselect saved
+        focusSelect.value = String(savedMinutes);
+
+        document.getElementById("settingsBtn").onclick = () => {
+            focusSelect.value = String(Number(localStorage.getItem(focusMinutesKey) || "25"));
+            overlay.classList.add("show");
+        };
+
+        document.getElementById("cancelSettings").onclick = () => {
+            overlay.classList.remove("show");
+        };
+
+        document.getElementById("saveSettings").onclick = () => {
+            const mins = Number(focusSelect.value);
+
+            // ✅ save for dashboard too
+            localStorage.setItem(focusMinutesKey, String(mins));
+
+            // apply timer
+            stop();
+            total = mins * 60;
+            left = total;
+            render();
+
+            overlay.classList.remove("show");
+        };
+
+        render();
+    </script>
+</body>
+</html>
